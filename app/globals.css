@@ -1,26 +1,101 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #0d2b26;
+  --foreground: #f5f5f0;
+  --muted: #a9c9c0;
+  --accent: #5eead4;
+  --accent-strong: #2dd4bf;
+  --chrome: #e8e4d8;
+  --chrome-dark: #17423b;
+  --win-face: #c0c0c0;
+  --win-highlight: #ffffff;
+  --win-shadow: #808080;
+  --win-dark-shadow: #404040;
+  --win-titlebar-start: #000080;
+  --win-titlebar-end: #1084d0;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-chrome: var(--chrome);
+  --font-pixel: var(--font-silkscreen);
+  --font-mono: var(--font-space-mono);
 }
 
 body {
   background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  color: #1a1a1a;
+  font-family: var(--font-mono), ui-monospace, monospace;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent-strong) 40%, transparent);
+  color: #000;
+}
+
+@layer utilities {
+  .font-pixel {
+    font-family: var(--font-pixel), var(--font-mono), monospace;
+  }
+
+  /* Fondo de escritorio: wallpaper clásico "Bliss" */
+  .desktop-bg {
+    background-color: var(--background);
+    background-image: url("/bliss.webp");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  /* Bisel 3D clásico de Windows 95/98 */
+  .win95-raised {
+    background: var(--win-face);
+    border-top: 2px solid var(--win-highlight);
+    border-left: 2px solid var(--win-highlight);
+    border-right: 2px solid var(--win-dark-shadow);
+    border-bottom: 2px solid var(--win-dark-shadow);
+    box-shadow:
+      inset 1px 1px 0 #dfdfdf,
+      inset -1px -1px 0 var(--win-shadow);
+  }
+
+  .win95-raised:active {
+    border-top-color: var(--win-dark-shadow);
+    border-left-color: var(--win-dark-shadow);
+    border-right-color: var(--win-highlight);
+    border-bottom-color: var(--win-highlight);
+    box-shadow: none;
+  }
+
+  /* Chrome de ventana estilo Windows 95/98 */
+  .window-chrome {
+    background: var(--win-face);
+    border-top: 2px solid var(--win-highlight);
+    border-left: 2px solid var(--win-highlight);
+    border-right: 2px solid var(--win-dark-shadow);
+    border-bottom: 2px solid var(--win-dark-shadow);
+    box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.4);
+  }
+
+  .win95-titlebar {
+    background-image: linear-gradient(
+      to right,
+      var(--win-titlebar-start),
+      var(--win-titlebar-end)
+    );
+  }
+
+  .icon-select {
+    transition: background-color 120ms ease;
+  }
+
+  .icon-select:hover,
+  .icon-select:focus-visible {
+    background: color-mix(in srgb, var(--accent) 30%, transparent);
+  }
 }
