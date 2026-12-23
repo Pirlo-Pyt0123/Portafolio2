@@ -1,0 +1,4 @@
+DotGothic16, licencia SIL Open Font License 1.1 (https://openfontlicense.org).
+Fuente original: https://fonts.google.com/specimen/DotGothic16
+Es un recorte: latín + los caracteres japoneses que usa la página (玲音私は誰作品接続).
+Si agregas más japonés, hay que volver a generar el recorte.

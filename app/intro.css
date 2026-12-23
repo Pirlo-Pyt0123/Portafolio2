@@ -1,0 +1,99 @@
+/* Pantalla de entrada. Solo aparece si <html> tiene data-intro. */
+.intro {
+  display: none;
+}
+html[data-intro] .intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: #000;
+  color: #e2f3ec;
+  font-family: var(--font-body), ui-monospace, monospace;
+  transition: opacity 0.65s ease;
+}
+html[data-intro="out"] .intro {
+  opacity: 0;
+  pointer-events: none;
+}
+html[data-intro="on"] {
+  overflow: hidden;
+}
+/* El texto del inicio entra cuando la intro termina */
+html[data-intro="on"] .js-story [data-reveal] {
+  opacity: 0;
+  transform: translateY(26px);
+}
+
+.intro video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  /* Invisible no basta: sin esto tapa el botón y no se puede hacer clic. */
+  pointer-events: none;
+}
+.intro[data-playing] video {
+  opacity: 1;
+}
+
+.intro-gate {
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+  padding: 24px;
+  text-align: center;
+}
+.intro[data-playing] .intro-gate {
+  display: none;
+}
+.intro-gate p {
+  font-size: 0.7rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+.intro-gate p[lang="ja"] {
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.1rem;
+}
+.intro-connect {
+  border: 1px solid #1fe394;
+  padding: 16px 28px;
+  color: #1fe394;
+  font-family: var(--font-display), monospace;
+  font-size: clamp(1.2rem, 4vw, 1.8rem);
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    box-shadow 0.2s;
+}
+.intro-connect:hover,
+.intro-connect:focus-visible {
+  background: #1fe394;
+  color: #000;
+  box-shadow: 0 0 28px rgba(31, 227, 148, 0.45);
+  outline: none;
+}
+
+/* Legible tanto sobre el negro como sobre el blanco del video */
+.intro-skip {
+  position: absolute;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  border: 1px solid rgba(226, 243, 236, 0.35);
+  border-radius: 999px;
+  padding: 9px 16px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #e2f3ec;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+.intro-skip:focus-visible {
+  outline: 2px solid #1fe394;
+  outline-offset: 3px;
+}

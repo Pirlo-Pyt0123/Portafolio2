@@ -1,0 +1,706 @@
+/* Página principal: texto en HTML + computadora 3D sobre fondo negro.
+   Capas: 3D 10 · texto 20 · navegación 30 */
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+.story {
+  --story-bg: #000;
+  --phosphor: #1fe394;
+  --ink: #e2f3ec;
+  color: var(--ink);
+  font-family: var(--font-body), ui-monospace, monospace;
+  overflow-x: clip;
+}
+
+.story ::selection {
+  background: var(--phosphor);
+  color: #04130d;
+}
+
+.story :focus-visible {
+  outline: 2px solid var(--phosphor);
+  outline-offset: 4px;
+}
+
+/* ── Corte de señal entre secciones ───────── */
+/* Afecta al fondo y a la computadora, nunca al texto. */
+.story-glitch {
+  position: fixed;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  display: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 47px,
+    rgba(31, 227, 148, 0.18) 47px 54px,
+    transparent 54px 131px,
+    rgba(60, 130, 255, 0.18) 131px 134px,
+    transparent 134px 176px
+  );
+}
+.story[data-glitch] .story-glitch {
+  display: block;
+  animation: story-bars 0.32s steps(1);
+}
+.story[data-glitch] .story-stage {
+  animation: story-tear 0.32s steps(1);
+}
+@keyframes story-bars {
+  0% {
+    opacity: 1;
+    background-position-y: 0;
+  }
+  33% {
+    opacity: 0.6;
+    background-position-y: 61px;
+  }
+  66% {
+    opacity: 0.9;
+    background-position-y: -37px;
+  }
+}
+@keyframes story-tear {
+  0% {
+    transform: translateX(-12px);
+  }
+  30% {
+    transform: translateX(9px) skewX(2deg);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  85% {
+    transform: translateX(3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story[data-glitch] :is(.story-glitch, .story-stage) {
+    animation: none;
+  }
+}
+
+.story-stage {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100lvh;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.story-stage[data-ready] {
+  opacity: 1;
+}
+
+/* ── Navegación ───────────────────────────── */
+.story-nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px clamp(20px, 4vw, 48px);
+  font-family: var(--font-body), monospace;
+  font-size: 0.8rem;
+}
+.story-nav nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(4px, 1.4vw, 18px);
+}
+.story-nav a {
+  text-decoration: none;
+}
+.story-nav nav a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  border: 1px solid transparent;
+  padding: 7px 11px;
+  white-space: nowrap;
+}
+/* Número de Layer delante de cada sección */
+.story-nav nav i {
+  font-size: 0.66rem;
+  font-style: normal;
+  color: var(--phosphor);
+}
+.story-nav nav a:hover {
+  border-color: color-mix(in srgb, var(--phosphor) 60%, transparent);
+  text-shadow:
+    2px 0 rgba(9, 212, 131, 0.75),
+    -2px 0 rgba(50, 110, 255, 0.7);
+}
+/* Sección actual: marcada como una selección de terminal */
+.story-nav nav a[aria-current] {
+  border-color: var(--phosphor);
+  background: var(--phosphor);
+  color: #04130d;
+  text-shadow: none;
+}
+.story-nav nav a[aria-current] i {
+  color: inherit;
+}
+/* El texto se desvanece al pasar por debajo del menú */
+.story-nav::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -20px;
+  z-index: -1;
+  background: linear-gradient(to bottom, var(--story-bg) 58%, transparent);
+  pointer-events: none;
+}
+
+
+/* ── Secciones ────────────────────────────── */
+.story-section {
+  position: relative;
+  overflow: clip;
+  display: flex;
+  align-items: center;
+  min-height: 100svh;
+  padding: 96px clamp(20px, 7vw, 120px);
+}
+.story-section[data-side="right"] {
+  justify-content: flex-end;
+}
+.story-copy {
+  position: relative;
+  z-index: 20;
+  width: min(40%, 540px);
+}
+
+.story h1,
+.story h2 {
+  font-family: var(--font-display), var(--font-body), monospace;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.story h1 {
+  font-size: clamp(2.8rem, 6vw, 6rem);
+}
+.story h2 {
+  font-size: clamp(2.1rem, 3.9vw, 3.7rem);
+}
+.story h1 em {
+  font-style: normal;
+  color: var(--phosphor);
+  white-space: nowrap;
+}
+.story p {
+  text-wrap: pretty;
+}
+/* Desfase verde y azul de señal mala (fijo, sin parpadeo) */
+.story h1,
+.story h2 {
+  text-shadow:
+    2px 0 rgba(9, 212, 131, 0.75),
+    -2px 0 rgba(50, 110, 255, 0.7);
+}
+/* Subtítulos en japonés */
+.story-kicker [lang="ja"] {
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.25em;
+  letter-spacing: 0.2em;
+  color: color-mix(in srgb, var(--ink) 75%, transparent);
+}
+
+.story-kicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--phosphor);
+  margin-bottom: 18px;
+  font-family: var(--font-body), monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+/* Rayita antes de cada "Layer" */
+.story-kicker::before {
+  content: "";
+  flex: none;
+  width: 28px;
+  height: 1px;
+  background: currentColor;
+}
+.story-section[data-side="center"] .story-kicker {
+  justify-content: center;
+}
+.story-lead {
+  margin-top: 22px;
+  max-width: 46ch;
+  font-size: clamp(0.9rem, 1.1vw, 1.02rem);
+  line-height: 1.7;
+  color: color-mix(in srgb, var(--ink) 86%, transparent);
+}
+.story-text {
+  margin-top: 14px;
+  max-width: 52ch;
+  font-size: 0.88rem;
+  line-height: 1.7;
+  color: color-mix(in srgb, var(--ink) 84%, transparent);
+}
+
+/* Stack como una ficha: área a la izquierda, tecnologías a la derecha */
+.story-stack {
+  margin-top: 28px;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+}
+.story-stack > div {
+  display: grid;
+  grid-template-columns: 104px 1fr;
+  align-items: baseline;
+  gap: 14px;
+  padding: 11px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+}
+.story-stack dt {
+  font-family: var(--font-body), monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--phosphor);
+}
+.story-stack dd {
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.story-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 26px;
+  font-family: var(--font-body), monospace;
+  font-size: 0.75rem;
+}
+.story-tags li {
+  background: color-mix(in srgb, var(--story-bg) 80%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+  border-radius: 6px;
+  padding: 6px 11px;
+}
+.story-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+/* Botones con "tecla" que se hunde */
+.btn {
+  border: 1px solid color-mix(in srgb, var(--ink) 45%, transparent);
+  border-radius: 10px;
+  padding: 13px 22px;
+  font-weight: 500;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s,
+    background-color 0.2s;
+}
+.btn:hover {
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.btn-solid {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #06120e;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.35);
+}
+.btn-solid:hover {
+  background: #ffffff;
+}
+.btn-solid:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+}
+
+/* Lain, solo en el inicio. La imagen ya trae la transparencia y los bordes
+   difuminados (así no se recalculan en cada cuadro). */
+.story-lain {
+  position: absolute;
+  bottom: 0;
+  left: 14%;
+  z-index: 1;
+  height: min(100%, 62vw);
+  aspect-ratio: 1;
+  background: url("/lain-fondo.webp") center / cover no-repeat;
+  pointer-events: none;
+}
+
+/* El texto siempre se lee, pase lo que pase detrás */
+.story-copy {
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.85);
+}
+#inicio .story-lead {
+  max-width: 36ch;
+}
+.story .btn {
+  text-shadow: none;
+}
+
+/* Contacto: título arriba, computadora al centro, botones abajo */
+.story-section[data-side="center"] {
+  flex-direction: column;
+  justify-content: space-between;
+  padding-top: 84px;
+  padding-bottom: 40px;
+  text-align: center;
+}
+.story-section[data-side="center"] .story-copy {
+  width: 100%;
+}
+.story-section[data-side="center"] .story-actions {
+  justify-content: center;
+  margin-top: 0;
+}
+.story h2.story-huge {
+  font-size: clamp(3rem, min(8vw, 13vh), 7.5rem);
+}
+.story-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 28px;
+  margin-top: 28px;
+  font-family: var(--font-body), monospace;
+  font-size: 0.75rem;
+}
+.story-footer a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.story-replay {
+  cursor: pointer;
+}
+.story-replay:hover {
+  color: var(--phosphor);
+}
+
+/* ── Indicadores ──────────────────────────── */
+.story-dots {
+  position: fixed;
+  top: 50%;
+  right: 14px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  transform: translateY(-50%);
+}
+.story-dots a {
+  position: relative;
+  display: grid;
+  width: 24px;
+  height: 30px;
+  place-items: center;
+  text-decoration: none;
+}
+.story-dots a::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 calc(50% - 0.5px);
+  width: 1px;
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+}
+.story-dots a:first-child::before {
+  top: 50%;
+}
+.story-dots a:last-child::before {
+  bottom: 50%;
+}
+.story-dots a::after {
+  content: "";
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border: 1px solid color-mix(in srgb, var(--ink) 55%, transparent);
+  background: var(--story-bg);
+  transition:
+    width 0.25s,
+    height 0.25s,
+    background-color 0.25s;
+}
+.story-dots a[aria-current]::after {
+  width: 11px;
+  height: 11px;
+  border-color: var(--phosphor);
+  background: var(--phosphor);
+  box-shadow: 0 0 10px var(--phosphor);
+}
+.story-dots span {
+  position: absolute;
+  right: 100%;
+  padding: 3px 6px;
+  font-family: var(--font-body), monospace;
+  font-size: 0.66rem;
+  color: var(--phosphor);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.story-dots em {
+  display: none;
+  margin-right: 8px;
+  font-style: normal;
+  color: var(--ink);
+}
+.story-dots a[aria-current] span,
+.story-dots a:hover span,
+.story-dots a:focus-visible span {
+  opacity: 1;
+}
+.story-dots a:hover span,
+.story-dots a:focus-visible span {
+  background: var(--story-bg);
+}
+.story-dots a:hover em,
+.story-dots a:focus-visible em {
+  display: inline;
+}
+.story-hint {
+  position: fixed;
+  left: clamp(20px, 7vw, 120px);
+  bottom: 24px;
+  z-index: 30;
+  font-family: var(--font-body), monospace;
+  font-size: 0.75rem;
+  transition: opacity 0.3s;
+}
+.story-hint[data-hidden] {
+  opacity: 0;
+  pointer-events: none;
+}
+.story-hint kbd {
+  margin: 0 3px;
+  border: 1px solid var(--phosphor);
+  border-radius: 5px;
+  padding: 2px 7px;
+  color: var(--phosphor);
+  font-family: inherit;
+}
+
+/* ── Apariciones (solo con JavaScript) ────── */
+.js-story [data-reveal] {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.6s ease,
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--d, 0) * 80ms);
+}
+.js-story section[data-visible] [data-reveal] {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .js-story [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .story-hint {
+    display: none;
+  }
+}
+
+/* ── Móvil y pantallas altas ──────────────── */
+@media (max-aspect-ratio: 19/20) {
+  .story-section,
+  .story-section[data-side="center"] {
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: stretch;
+    padding: 80px 22px 36px;
+  }
+  .story-copy {
+    width: 100%;
+  }
+  /* Velo para que el texto se lea al pasar sobre la computadora */
+  .story-copy::before {
+    content: "";
+    position: absolute;
+    inset: -56px -22px -36px;
+    z-index: -1;
+    background: linear-gradient(
+      to top,
+      transparent,
+      var(--story-bg) 16%,
+      var(--story-bg) 72%,
+      transparent
+    );
+  }
+  /* En contacto el velo es de toda la sección, para que no se vean bordes */
+  .story-section[data-side="center"] .story-copy::before {
+    display: none;
+  }
+  .story-section[data-side="center"]::before {
+    content: "";
+    position: absolute;
+    inset: 44% 0 0;
+    z-index: 15;
+    background: linear-gradient(to top, var(--story-bg) 30%, transparent);
+    pointer-events: none;
+  }
+  .story-lain {
+    top: 4svh;
+    bottom: auto;
+    left: 50%;
+    width: 112vw;
+    height: auto;
+    translate: -50%;
+  }
+  .story h1 {
+    font-size: clamp(2.5rem, 12vw, 4rem);
+  }
+  .story h2 {
+    font-size: clamp(1.7rem, 7.4vw, 2.7rem);
+  }
+  .story-lead {
+    margin-top: 14px;
+    font-size: 0.84rem;
+    line-height: 1.5;
+  }
+  .story-kicker {
+    margin-bottom: 10px;
+    gap: 8px;
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+  }
+  .story-kicker::before {
+    width: 18px;
+  }
+  .story-text {
+    margin-top: 8px;
+    font-size: 0.76rem;
+    line-height: 1.5;
+  }
+  .story-stack {
+    margin-top: 14px;
+  }
+  .story-stack > div {
+    grid-template-columns: 84px 1fr;
+    gap: 10px;
+    padding: 6px 0;
+  }
+  .story-stack dd {
+    font-size: 0.72rem;
+  }
+  .story-tags {
+    margin-top: 16px;
+  }
+  .story-actions {
+    margin-top: 20px;
+  }
+  .story-section[data-side="center"] .story-actions {
+    margin-top: 20px;
+  }
+  .story-dots,
+  .story-hint {
+    display: none;
+  }
+  .story-nav {
+    padding-inline: 16px;
+    font-size: 0.72rem;
+  }
+  .story-nav nav {
+    gap: 2px;
+  }
+  .story-nav nav a {
+    padding: 7px 6px;
+  }
+  .story-nav nav i {
+    display: none;
+  }
+  .story-nav::after {
+    inset-inline: 16px;
+  }
+}
+
+/* Móviles bajos: texto más compacto para no tapar la computadora */
+@media (max-aspect-ratio: 19/20) and (max-height: 720px) {
+  .story-section {
+    padding-bottom: 22px;
+  }
+  .story-lead {
+    font-size: 0.78rem;
+  }
+  .story-text {
+    font-size: 0.72rem;
+  }
+  .story-stack > div {
+    padding: 4px 0;
+  }
+  .story-stack dd {
+    font-size: 0.68rem;
+  }
+  .story-tags {
+    gap: 6px;
+    margin-top: 12px;
+    font-size: 0.68rem;
+  }
+  .story-tags li {
+    padding: 3px 8px;
+  }
+  .btn {
+    padding: 10px 16px;
+    font-size: 0.88rem;
+  }
+}
+
+/* Tablets en vertical: hay sitio de sobra */
+@media (max-aspect-ratio: 19/20) and (min-width: 700px) {
+  .story-section,
+  .story-section[data-side="center"] {
+    padding: 96px 64px 72px;
+  }
+  .story-copy::before {
+    inset: -56px -64px -72px;
+  }
+  .story h1 {
+    font-size: 5rem;
+  }
+  .story h2,
+  .story h2.story-huge {
+    font-size: 3.8rem;
+  }
+  .story-lead {
+    font-size: 1.1rem;
+  }
+  .story-text,
+  .story-stack dd {
+    font-size: 0.95rem;
+  }
+  .story-kicker {
+    font-size: 0.95rem;
+  }
+  .story-tags {
+    font-size: 0.95rem;
+  }
+}
+
+@media (max-width: 349px) {
+  .story-nav {
+    padding-inline: 12px;
+    font-size: 0.66rem;
+  }
+  .story-nav nav a {
+    padding-inline: 4px;
+  }
+}
